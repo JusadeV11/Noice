@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Click — Autonomous Android Voice &amp; Screen Agent</title>
+  <meta name="description" content="Preview and file explorer for the Click native Android voice and screen agent project." />
+  <style>
+    :root {
+      --alabaster: #ECE5DF;
+      --surface-card: #F5EFEA;
+      --border-subtle: #D6C9BD;
+      --umber: #896B4F;
+      --burgundy: #702930;
+      --burgundy-tint: #F1E1E3;
+      --on-burgundy: #FAF6F2;
+      --ink-primary: #2B1D16;
+      --ink-secondary: #6A5340;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--alabaster);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--burgundy);
+      line-height: 1;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      max-width: 600px;
+    }
+
+    .meta-note {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .meta-note strong {
+      color: var(--ink-primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* Android device preview column */
+    .phone-frame {
+      background: var(--alabaster);
+      border: 2px solid var(--umber);
+      border-radius: 28px;
+      padding: 18px 16px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-notch {
+      width: 64px;
+      height: 5px;
+      background: var(--border-subtle);
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+
+    .phone-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--burgundy);
+    }
+
+    .phone-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin: 4px 0 14px;
+    }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+      margin-bottom: 6px;
+    }
+
+    .card-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--umber);
+      text-transform: uppercase;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--burgundy-tint);
+      color: var(--burgundy);
+    }
+
+    .badge.active {
+      background: var(--burgundy);
+      color: var(--on-burgundy);
+    }
+
+    .card-body {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      padding: 0 2px;
+      margin-bottom: 9px;
+    }
+
+    .readonly-box {
+      background: var(--alabaster);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.9; }
+
+    .btn-primary {
+      background: var(--burgundy);
+      color: var(--on-burgundy);
+    }
+
+    .btn-secondary {
+      background: var(--surface-card);
+      border-color: var(--umber);
+      color: var(--umber);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pill-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .pill-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--umber);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .voice-pill {
+      height: 48px;
+      background: var(--surface-card);
+      border: 1.5px solid var(--umber);
+      border-radius: 999px;
+      padding: 0 8px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--burgundy);
+      flex-shrink: 0;
+    }
+
+    .pill-dot.pulse {
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.6; }
+    }
+
+    .pill-status {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill-stop {
+      height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--burgundy);
+      color: var(--on-burgundy);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Right column: repo explorer */
+    .panel {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .panel-count {
+      font-size: 12px;
+      color: var(--umber);
+      font-weight: 600;
+    }
+
+    .explorer-body {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 520px;
+    }
+
+    @media (max-width: 720px) {
+      .explorer-body { grid-template-columns: 1fr; }
+    }
+
+    .file-list {
+      border-right: 1px solid var(--border-subtle);
+      max-height: 560px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .file-list { border-right: none; border-bottom: 1px solid var(--border-subtle); max-height: 220px; }
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      color: var(--ink-primary);
+      cursor: pointer;
+      word-break: break-all;
+    }
+
+    .file-item:hover {
+      background: var(--alabaster);
+    }
+
+    .file-item.selected {
+      background: var(--burgundy-tint);
+      color: var(--burgundy);
+      font-weight: 700;
+    }
+
+    .file-size {
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .viewer {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .viewer-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--alabaster);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      overflow: auto;
+      max-height: 518px;
+      white-space: pre;
+    }
+
+    .actions-strip {
+      margin-top: 16px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .actions-strip strong { color: var(--ink-primary); }
+
+    code.chip {
+      display: inline-block;
+      margin: 4px 4px 0 0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--alabaster);
+      border: 1px solid var(--border-subtle);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--burgundy);
+    }
+
+    /* Disclosure Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 29, 22, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface-card);
+      border: 1px solid var(--umber);
+      border-radius: 20px;
+      max-width: 420px;
+      width: 100%;
+      padding: 20px;
+    }
+
+    .modal h2 {
+      font-size: 17px;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-actions .btn {
+      width: auto;
+      padding: 0 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <div class="brand">CLICK</div>
+        <p class="subtitle">
+          Native Android Voice &amp; Screen Agent preview. All 35 Android source files are intact and ready to push to GitHub for automated Debug APK builds.
+        </p>
+      </div>
+      <div class="meta-note">
+        <strong>APK Build:</strong> GitHub Actions workflow<br />
+        <code>.github/workflows/build-apk.yml</code> (JDK 17 · Gradle 8.9)
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="phone-frame" aria-label="Android UI Preview">
+        <div class="phone-notch"></div>
+        <div class="phone-title">CLICK</div>
+        <p class="phone-desc">
+          Set up Click once. When activated by voice, only a slim floating pill appears while Click navigates apps, settings, and searches for you.
+        </p>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-label">1. Gemini API Key</span>
+            <span class="badge">Android Only</span>
+          </div>
+          <div class="readonly-box">
+            Configured on-device inside the Android app using AES-256-GCM encrypted local storage (<code>SecureKeyStore.kt</code>).
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-label">2. Accessibility Service</span>
+            <span id="accessibilityBadge" class="badge">Off</span>
+          </div>
+          <p class="card-body">
+            Allows Click to view your screen and tap, scroll, or type to finish your voice commands.
+          </p>
+          <button id="btnAllowAccessibility" class="btn btn-primary" type="button">
+            Preview Accessibility Dialog
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-label">3. Default Voice Assistant</span>
+            <span id="assistantBadge" class="badge">Optional</span>
+          </div>
+          <p class="card-body">
+            Set Click as your device's default digital assistant so long-pressing power or home wakes the floating pill anywhere.
+          </p>
+          <button id="btnToggleAssistant" class="btn btn-secondary" type="button">
+            Toggle Assistant Role Preview
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-label">4. Voice &amp; Pill Overlay</span>
+          </div>
+          <div class="btn-row">
+            <button id="btnToggleMic" class="btn btn-secondary" type="button">Allow Mic</button>
+            <button id="btnToggleOverlay" class="btn btn-secondary" type="button">Allow Pill</button>
+          </div>
+        </div>
+
+        <button id="btnLaunchPill" class="btn btn-primary" type="button">
+          Preview Voice Pill Cycle
+        </button>
+
+        <div class="pill-wrap">
+          <span class="pill-label">Floating Pill Preview (overlay_voice_pill.xml)</span>
+          <div class="voice-pill">
+            <span id="pillDot" class="pill-dot"></span>
+            <span id="pillStatus" class="pill-status">Ready to listen</span>
+            <button id="btnPillStop" class="pill-stop" type="button">Stop</button>
+          </div>
+        </div>
+      </section>
+
+      <div>
+        <section class="panel" aria-label="Android Project Files">
+          <div class="panel-head">
+            <span class="panel-title">Extracted Android Project Files</span>
+            <span id="fileCount" class="panel-count">Loading files...</span>
+          </div>
+          <div class="explorer-body">
+            <div id="fileList" class="file-list" role="listbox" aria-label="Project files"></div>
+            <div class="viewer">
+              <div id="viewerBar" class="viewer-bar">Select a file to inspect its contents</div>
+              <pre id="viewerContent">Select any Kotlin, XML, Gradle, or workflow file on the left to review it before pushing to GitHub.</pre>
+            </div>
+          </div>
+        </section>
+
+        <div class="actions-strip">
+          <strong>Supported Agent Actions</strong> (from <code>AgentModels.kt</code>):
+          <div>
+            <code class="chip">open_app</code>
+            <code class="chip">web_search</code>
+            <code class="chip">open_settings</code>
+            <code class="chip">tap</code>
+            <code class="chip">type</code>
+            <code class="chip">scroll</code>
+            <code class="chip">back</code>
+            <code class="chip">home</code>
+            <code class="chip">wait</code>
+            <code class="chip">done</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="disclosureModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">Allow Accessibility Access</h2>
+      <p>
+        Click needs Android Accessibility Service permission so it can view visible items on your screen and tap, scroll, or type to carry out your spoken commands.
+        Click only reads your screen when you trigger a voice task and never stores your screen data.
+      </p>
+      <div class="modal-actions">
+        <button id="btnModalCancel" class="btn btn-secondary" type="button">Not Now</button>
+        <button id="btnModalAllow" class="btn btn-primary" type="button">Mark Allowed</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pillStates = [
+      'Listening...',
+      'Thinking...',
+      'Executing: open_app',
+      'Executing: tap',
+      'Done — auto-dismiss'
+    ];
+    let pillTimer = null;
+    let pillIndex = 0;
+
+    const pillDot = document.getElementById('pillDot');
+    const pillStatus = document.getElementById('pillStatus');
+    const modal = document.getElementById('disclosureModal');
+    const accessibilityBadge = document.getElementById('accessibilityBadge');
+    const assistantBadge = document.getElementById('assistantBadge');
+
+    function stopPillCycle() {
+      if (pillTimer) {
+        clearInterval(pillTimer);
+        pillTimer = null;
+      }
+      pillDot.classList.remove('pulse');
+      pillStatus.textContent = 'Ready to listen';
+    }
+
+    document.getElementById('btnLaunchPill').addEventListener('click', () => {
+      stopPillCycle();
+      pillIndex = 0;
+      pillDot.classList.add('pulse');
+      pillStatus.textContent = pillStates[pillIndex];
+      pillTimer = setInterval(() => {
+        pillIndex += 1;
+        if (pillIndex >= pillStates.length) {
+          stopPillCycle();
+          return;
+        }
+        pillStatus.textContent = pillStates[pillIndex];
+      }, 1500);
+    });
+
+    document.getElementById('btnPillStop').addEventListener('click', stopPillCycle);
+
+    document.getElementById('btnAllowAccessibility').addEventListener('click', () => {
+      modal.classList.add('open');
+    });
+
+    document.getElementById('btnModalCancel').addEventListener('click', () => {
+      modal.classList.remove('open');
+    });
+
+    document.getElementById('btnModalAllow').addEventListener('click', () => {
+      accessibilityBadge.textContent = 'Allowed';
+      accessibilityBadge.classList.add('active');
+      modal.classList.remove('open');
+    });
+
+    document.getElementById('btnToggleAssistant').addEventListener('click', () => {
+      const isActive = assistantBadge.classList.toggle('active');
+      assistantBadge.textContent = isActive ? 'Default' : 'Optional';
+    });
+
+    document.getElementById('btnToggleMic').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      const allowed = btn.dataset.allowed === 'true';
+      btn.dataset.allowed = String(!allowed);
+      btn.textContent = allowed ? 'Allow Mic' : 'Mic Allowed';
+    });
+
+    document.getElementById('btnToggleOverlay').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      const allowed = btn.dataset.allowed === 'true';
+      btn.dataset.allowed = String(!allowed);
+      btn.textContent = allowed ? 'Allow Pill' : 'Pill Allowed';
+    });
+
+    const fileListEl = document.getElementById('fileList');
+    const fileCountEl = document.getElementById('fileCount');
+    const viewerBarEl = document.getElementById('viewerBar');
+    const viewerContentEl = document.getElementById('viewerContent');
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    async function openFile(filePath, btn) {
+      document.querySelectorAll('.file-item.selected').forEach((el) => el.classList.remove('selected'));
+      if (btn) btn.classList.add('selected');
+      viewerBarEl.textContent = filePath;
+      viewerContentEl.textContent = 'Loading...';
+      try {
+        const res = await fetch(`/api/file?path=${encodeURIComponent(filePath)}`);
+        const data = await res.json();
+        viewerContentEl.textContent = res.ok ? data.content : (data.error || 'Unable to load file');
+      } catch {
+        viewerContentEl.textContent = 'Failed to fetch file content.';
+      }
+    }
+
+    async function loadFiles() {
+      try {
+        const res = await fetch('/api/files');
+        const data = await res.json();
+        fileCountEl.textContent = `${data.count} files`;
+        fileListEl.innerHTML = '';
+        data.files.forEach((file) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'file-item';
+          const name = document.createElement('span');
+          name.textContent = file.path;
+          const size = document.createElement('span');
+          size.className = 'file-size';
+          size.textContent = formatSize(file.size);
+          btn.appendChild(name);
+          btn.appendChild(size);
+          btn.addEventListener('click', () => openFile(file.path, btn));
+          fileListEl.appendChild(btn);
+        });
+        const first = data.files.find((f) => f.path === 'README.md') || data.files[0];
+        if (first) {
+          const idx = data.files.indexOf(first);
+          openFile(first.path, fileListEl.children[idx]);
+        }
+      } catch {
+        fileCountEl.textContent = 'Error';
+        viewerContentEl.textContent = 'Could not load project file list.';
+      }
+    }
+
+    loadFiles();
+  </script>
+</body>
+</html>
