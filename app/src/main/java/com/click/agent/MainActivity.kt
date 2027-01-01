@@ -112,14 +112,13 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun showAccessibilityPermissionDialog() {
+        private fun showAccessibilityPermissionDialog() {
         AlertDialog.Builder(this)
             .setTitle("Allow Accessibility Access")
             .setMessage(
                 "Click needs Android Accessibility Service permission so it can view visible items " +
-                    "on your screen and tap, scroll, or type to carry out your spoken commands.
-
-" +
+                    "on your screen and tap, scroll, or type to carry out your spoken commands." +
+                    "\n\n" +
                     "Click only reads your screen when you trigger a voice task and never stores " +
                     "your screen data."
             )
@@ -128,7 +127,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
             .show()
-    }
+        }
 
     private fun openDefaultAssistantSettings() {
         try {
