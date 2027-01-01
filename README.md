@@ -8,14 +8,7 @@
 - **Default Voice Assistant (`ClickVoiceInteractionService.kt` + `ClickVoiceInteractionSession.kt`):** Registers Click with Android's system assistant role (`android.intent.action.ASSIST` & `VoiceInteractionService`).
 - **Accessibility Eyes & Hands (`ScreenAgentService.kt`):** Reads visible UI hierarchy and executes `open_app`, `web_search`, `open_settings`, `tap`, `type`, `scroll`, `back`, `home`, `wait`, and `done`.
 - **Gemini Reasoning (`GeminiClient.kt`):** Calls `gemini-helium` (with fallback to `gemini-3.5-flash-lite`) using `responseMimeType: "application/json"`.
-- **Encrypted Key Storage (`SecureKeyStore.kt`):** AES-256-GCM encrypted local storage.
-
-## Color Palette (Green Excluded)
-- **Warm Alabaster (`#ECE5DF`)** — Canvas ground
-- **Stepped Alabaster (`#F5EFEA`)** — Opaque card surfaces
-- **Warm Umber (`#896B4F`)** — Borders, labels, secondary actions
-- **Deep Burgundy (`#702930`)** — Primary actions, branding, active pill highlight
-- **Espresso Ink (`#2B1D16`)** — High-contrast primary text
+- **Encrypted Key Storage (`SecureKeyStore.kt`):** AES-256-GCM encrypted local 
 
 ## Automated Debug APK Build
 Push to `main` on GitHub to trigger `.github/workflows/build-apk.yml` (JDK 17, Gradle 8.9, AGP 8.7.2).
